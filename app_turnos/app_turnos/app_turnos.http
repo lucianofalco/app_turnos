@@ -1,0 +1,6 @@
+@app_turnos_HostAddress = http://localhost:5219
+
+GET {{app_turnos_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
