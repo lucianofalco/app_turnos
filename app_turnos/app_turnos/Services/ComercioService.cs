@@ -1,6 +1,7 @@
 ﻿using app_turnos.Data;
 using app_turnos.DTOs.Comercio;
 using app_turnos.Interfaces;
+using app_turnos.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace app_turnos.Services
@@ -15,10 +16,9 @@ namespace app_turnos.Services
         }
 
 
-
         public async Task<IEnumerable<ComercioListadoDto>> ObtenerTodosAsync()
         {
-            var comercios =await _context.Comercio.
+            var comercios = await _context.Comercio.
             Select(c => new ComercioListadoDto
             {
                 IdComercio = c.IdComercio,
@@ -27,6 +27,87 @@ namespace app_turnos.Services
             }).ToListAsync();
 
             return comercios;
+        }
+
+        public async Task<ComercioListadoDto?> ObtenerPorIdAsync(Guid id)
+        {
+            var comercio = await _context.Comercio
+                .Where(c => c.IdComercio == id)
+                .Select(c => new ComercioListadoDto
+                {
+                    IdComercio = c.IdComercio,
+                    Comercio = c.Comercio1,
+                    TelefonoWhatsapp = c.TelefonoWhatsapp
+                })
+                .FirstOrDefaultAsync();
+            return comercio;
+        }
+
+        public async Task<ComercioListadoDto> CrearAsync(ComercioCrearDto dto)
+        {
+            var comercio = new Comercio
+            {
+                Comercio1 = dto.Comercio,
+                TelefonoWhatsapp = dto.TelefonoWhatsapp,
+                HoraApertura = dto.HoraApertura,
+                HoraCierre = dto.HoraCierre
+            };
+
+            _context.Comercio.Add(comercio);
+
+            await _context.SaveChangesAsync();
+
+            var comerciodto = new ComercioListadoDto
+            {
+                IdComercio = comercio.IdComercio,
+                Comercio = comercio.Comercio1,
+                TelefonoWhatsapp = comercio.TelefonoWhatsapp
+            };
+
+            return comerciodto;
+        }
+
+        public async Task<ComercioListadoDto?> ActualizarAsync(Guid id, ComercioActualizarDto dto)
+        {
+            var comercio = await _context.Comercio.FindAsync(id); //busco el comercio por id
+            if (comercio == null)
+            {
+                return null;
+            }
+            comercio.Comercio1 = dto.Comercio;
+            comercio.TelefonoWhatsapp = dto.TelefonoWhatsapp;
+            comercio.HoraApertura = dto.HoraApertura;
+            comercio.HoraCierre = dto.HoraCierre;
+            await _context.SaveChangesAsync();
+            var comerciodto = new ComercioListadoDto
+            {
+                IdComercio = comercio.IdComercio,
+                Comercio = comercio.Comercio1,
+                TelefonoWhatsapp = comercio.TelefonoWhatsapp
+            };
+            return comerciodto;
+        }
+
+        public async Task<bool> EliminarAsync(Guid id)
+        {
+            var comercio = await _context.Comercio.FindAsync(id);
+
+            if (comercio == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                _context.Comercio.Remove(comercio);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                return false;
+            }
+
+            return true;
         }
     }
 }
