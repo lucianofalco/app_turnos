@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using app_turnos.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace app_turnos.Controllers
@@ -7,6 +8,18 @@ namespace app_turnos.Controllers
     [ApiController]
     public class ComercioController : ControllerBase
     {
+        private readonly IComercioService _service;
+        public ComercioController(IComercioService service)
+        {
+            _service = service;
+        }
 
+        [HttpGet]
+        public async Task<IActionResult> ObtenerTodos()
+        {
+            var comercios = await _service.ObtenerTodosAsync();
+
+            return Ok(comercios);
+        }
     }
 }
