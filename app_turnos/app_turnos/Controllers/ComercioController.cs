@@ -46,6 +46,11 @@ namespace app_turnos.Controllers
 
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] ComercioActualizarDto dto)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var comercio = await _service.ActualizarAsync(id, dto);
             if (comercio is null)
             {

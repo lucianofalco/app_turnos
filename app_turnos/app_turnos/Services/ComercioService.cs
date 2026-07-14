@@ -22,7 +22,7 @@ namespace app_turnos.Services
             Select(c => new ComercioListadoDto
             {
                 IdComercio = c.IdComercio,
-                Comercio = c.Comercio1,
+                Comercio = c.NombreComercio,
                 TelefonoWhatsapp = c.TelefonoWhatsapp
             }).ToListAsync();
 
@@ -36,7 +36,7 @@ namespace app_turnos.Services
                 .Select(c => new ComercioListadoDto
                 {
                     IdComercio = c.IdComercio,
-                    Comercio = c.Comercio1,
+                    Comercio = c.NombreComercio,
                     TelefonoWhatsapp = c.TelefonoWhatsapp
                 })
                 .FirstOrDefaultAsync();
@@ -47,7 +47,7 @@ namespace app_turnos.Services
         {
             var comercio = new Comercio
             {
-                Comercio1 = dto.Comercio,
+                NombreComercio = dto.Comercio,
                 TelefonoWhatsapp = dto.TelefonoWhatsapp,
                 HoraApertura = dto.HoraApertura,
                 HoraCierre = dto.HoraCierre
@@ -60,7 +60,7 @@ namespace app_turnos.Services
             var comerciodto = new ComercioListadoDto
             {
                 IdComercio = comercio.IdComercio,
-                Comercio = comercio.Comercio1,
+                Comercio = comercio.NombreComercio,
                 TelefonoWhatsapp = comercio.TelefonoWhatsapp
             };
 
@@ -74,7 +74,7 @@ namespace app_turnos.Services
             {
                 return null;
             }
-            comercio.Comercio1 = dto.Comercio;
+            comercio.NombreComercio = dto.Comercio;
             comercio.TelefonoWhatsapp = dto.TelefonoWhatsapp;
             comercio.HoraApertura = dto.HoraApertura;
             comercio.HoraCierre = dto.HoraCierre;
@@ -82,7 +82,7 @@ namespace app_turnos.Services
             var comerciodto = new ComercioListadoDto
             {
                 IdComercio = comercio.IdComercio,
-                Comercio = comercio.Comercio1,
+                Comercio = comercio.NombreComercio,
                 TelefonoWhatsapp = comercio.TelefonoWhatsapp
             };
             return comerciodto;

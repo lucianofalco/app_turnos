@@ -18,7 +18,7 @@ public partial class Recurso
 
     [Column("recurso")]
     [StringLength(100)]
-    public string Recurso1 { get; set; } = null!;
+    public string NombreRecurso { get; set; } = null!;
 
     [Column("tipo_recurso")]
     [StringLength(50)]

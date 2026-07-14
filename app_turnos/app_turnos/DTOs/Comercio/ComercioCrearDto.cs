@@ -6,10 +6,11 @@ namespace app_turnos.DTOs.Comercio
     public class ComercioCrearDto
     {
         [Required]
+        [StringLength(150)]
         public string Comercio { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(20)]
+        [Phone]
         public string TelefonoWhatsapp { get; set; } = string.Empty;
 
         [Required]

@@ -16,7 +16,7 @@ public partial class Comercio
 
     [Column("comercio")]
     [StringLength(150)]
-    public string Comercio1 { get; set; } = null!;
+    public string NombreComercio { get; set; } = null!;
 
     [Column("telefono_whatsapp")]
     [StringLength(20)]
