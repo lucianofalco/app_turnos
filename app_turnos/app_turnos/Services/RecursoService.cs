@@ -31,7 +31,8 @@ namespace app_turnos.Services
                NombreRecurso = dto.NombreRecurso,
                TipoRecurso = dto.TipoRecurso,
                PrecioBase = dto.PrecioBase,
-               PorcentajeSena = dto.PorcentajeSena,
+               DuracionTurnoMinutos = dto.DuracionTurnoMinutos,
+                PorcentajeSena = dto.PorcentajeSena,
                EstaActivo = dto.EstaActivo
             };
 
@@ -43,6 +44,7 @@ namespace app_turnos.Services
                 IdRecurso = recurso.IdRecurso,
                 NombreRecurso = recurso.NombreRecurso,
                 TipoRecurso = recurso.TipoRecurso,
+                DuracionTurnoMinutos = recurso.DuracionTurnoMinutos,
                 PrecioBase = recurso.PrecioBase,
                 EstaActivo = recurso.EstaActivo
             };
@@ -57,6 +59,7 @@ namespace app_turnos.Services
                     IdRecurso = r.IdRecurso,
                     NombreRecurso = r.NombreRecurso,
                     TipoRecurso = r.TipoRecurso,
+                    DuracionTurnoMinutos = r.DuracionTurnoMinutos,
                     PrecioBase = r.PrecioBase,
                     EstaActivo = r.EstaActivo
                 })
@@ -74,6 +77,7 @@ namespace app_turnos.Services
                     IdRecurso = r.IdRecurso,
                     NombreRecurso = r.NombreRecurso,
                     TipoRecurso = r.TipoRecurso,
+                    DuracionTurnoMinutos = r.DuracionTurnoMinutos,
                     PrecioBase = r.PrecioBase,
                     EstaActivo = r.EstaActivo
                 })
@@ -93,6 +97,7 @@ namespace app_turnos.Services
             recurso.TipoRecurso = dto.TipoRecurso;
             recurso.PrecioBase = dto.PrecioBase;
             recurso.PorcentajeSena = dto.PorcentajeSena;
+            recurso.DuracionTurnoMinutos = dto.DuracionTurnoMinutos;
             recurso.EstaActivo = dto.EstaActivo;
 
             await _context.SaveChangesAsync();
@@ -102,6 +107,7 @@ namespace app_turnos.Services
                 IdRecurso = recurso.IdRecurso,
                 NombreRecurso = recurso.NombreRecurso,
                 TipoRecurso = recurso.TipoRecurso,
+                DuracionTurnoMinutos = recurso.DuracionTurnoMinutos,
                 PrecioBase = recurso.PrecioBase,
                 EstaActivo = recurso.EstaActivo
             };

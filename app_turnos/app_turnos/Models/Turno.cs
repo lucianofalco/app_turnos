@@ -50,4 +50,8 @@ public partial class Turno
 
     [InverseProperty("IdTurnoNavigation")]
     public virtual ICollection<Pago> Pago { get; set; } = new List<Pago>();
+
+    [Column("precio_turno")]
+    [Precision(10, 2)]
+    public decimal PrecioTurno { get; set; }
 }

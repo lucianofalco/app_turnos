@@ -10,6 +10,8 @@
 
         public decimal PrecioBase { get; set; }
 
+        public int DuracionTurnoMinutos { get; set; }
+
         public bool? EstaActivo { get; set; }
     }
 }

@@ -17,6 +17,8 @@ namespace app_turnos.DTOs.Recurso
         [Range(0, 100)]
         public decimal PorcentajeSena { get; set; }
 
+        public int DuracionTurnoMinutos { get; set; }
+
         public bool EstaActivo { get; set; }
     }
 }

@@ -44,4 +44,7 @@ public partial class Recurso
 
     [InverseProperty("IdRecursoNavigation")]
     public virtual ICollection<Turno> Turno { get; set; } = new List<Turno>();
+
+    [Column("duracion_turno_minutos")]
+    public int DuracionTurnoMinutos { get; set; }
 }
