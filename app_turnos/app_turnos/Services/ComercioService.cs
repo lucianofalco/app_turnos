@@ -18,7 +18,7 @@ namespace app_turnos.Services
 
         public async Task<IEnumerable<ComercioListadoDto>> ObtenerTodosAsync()
         {
-            var comercios = await _context.Comercio.
+            var comercios = await _context.Comercios.
             Select(c => new ComercioListadoDto
             {
                 IdComercio = c.IdComercio,
@@ -31,7 +31,7 @@ namespace app_turnos.Services
 
         public async Task<ComercioListadoDto?> ObtenerPorIdAsync(Guid id)
         {
-            var comercio = await _context.Comercio
+            var comercio = await _context.Comercios
                 .Where(c => c.IdComercio == id)
                 .Select(c => new ComercioListadoDto
                 {
@@ -53,7 +53,7 @@ namespace app_turnos.Services
                 HoraCierre = dto.HoraCierre
             };
 
-            _context.Comercio.Add(comercio);
+            _context.Comercios.Add(comercio);
 
             await _context.SaveChangesAsync();
 
@@ -69,7 +69,7 @@ namespace app_turnos.Services
 
         public async Task<ComercioListadoDto?> ActualizarAsync(Guid id, ComercioActualizarDto dto)
         {
-            var comercio = await _context.Comercio.FindAsync(id); //busco el comercio por id
+            var comercio = await _context.Comercios.FindAsync(id); //busco el comercio por id
             if (comercio == null)
             {
                 return null;
@@ -90,7 +90,7 @@ namespace app_turnos.Services
 
         public async Task<bool> EliminarAsync(Guid id)
         {
-            var comercio = await _context.Comercio.FindAsync(id);
+            var comercio = await _context.Comercios.FindAsync(id);
 
             if (comercio == null)
             {
@@ -99,7 +99,7 @@ namespace app_turnos.Services
 
             try
             {
-                _context.Comercio.Remove(comercio);
+                _context.Comercios.Remove(comercio);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException)

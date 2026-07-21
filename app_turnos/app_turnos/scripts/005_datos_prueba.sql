@@ -307,3 +307,28 @@ JOIN cliente c ON c.nombre_cliente='Juan Pérez'
 JOIN usuario u ON u.nombre_usuario='Administrador'
 WHERE r.recurso='Cancha Paddle'
 AND co.comercio='Complejo Deportivo Norte';
+
+
+
+select * from cliente;
+
+INSERT INTO turno
+(
+ id_turno,
+ id_recurso,
+ id_cliente,
+ fecha_inicio,
+ fecha_fin,
+ estado_turno,
+ precio_turno
+)
+VALUES
+(
+ gen_random_uuid(),
+ '1cb31324-707d-4a69-b159-ba2f14134989',
+ '8a612a5f-9f2d-4909-be2e-5195e0d36ec1',
+ '2026-07-21 12:00:00',
+ '2026-07-21 13:00:00',
+ 'Confirmado',
+ 5000
+);

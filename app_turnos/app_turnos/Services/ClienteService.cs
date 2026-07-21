@@ -17,7 +17,7 @@ namespace app_turnos.Services
 
         public async Task<ClienteListadoDto?> ActualizarAsync(Guid idCliente, ClienteActualizarDto dto)
         {
-            var cliente = await _context.Cliente.FindAsync(idCliente);
+            var cliente = await _context.Clientes.FindAsync(idCliente);
 
             if (cliente == null) {
                 return null;
@@ -39,7 +39,7 @@ namespace app_turnos.Services
 
         public async Task<ClienteListadoDto?> CrearAsync(Guid id_comercio, ClienteCrearDto dto)
         {
-            var existe = await _context.Comercio.AnyAsync(c => c.IdComercio == id_comercio);
+            var existe = await _context.Comercios.AnyAsync(c => c.IdComercio == id_comercio);
 
             if (!existe) 
             {
@@ -53,7 +53,7 @@ namespace app_turnos.Services
                 Telefono = dto.Telefono
             };
 
-            var telefonoExiste = await _context.Cliente.AnyAsync(c =>
+            var telefonoExiste = await _context.Clientes.AnyAsync(c =>
             c.IdComercio == id_comercio &&
             c.Telefono == dto.Telefono);
 
@@ -63,7 +63,7 @@ namespace app_turnos.Services
             }
 
 
-            _context.Cliente.Add(cliente);
+            _context.Clientes.Add(cliente);
             await _context.SaveChangesAsync();
             
             var clientedto = new ClienteListadoDto
@@ -79,7 +79,7 @@ namespace app_turnos.Services
         public async Task<bool> EliminarAsync(Guid id)
         {
 
-            var cliente = await _context.Cliente.FindAsync(id);
+            var cliente = await _context.Clientes.FindAsync(id);
             if (cliente == null)
             {
                 return false;
@@ -87,7 +87,7 @@ namespace app_turnos.Services
 
             try
             {
-                _context.Cliente.Remove(cliente);
+                _context.Clientes.Remove(cliente);
                 await _context.SaveChangesAsync();
             }
 
@@ -100,7 +100,7 @@ namespace app_turnos.Services
 
         public async Task<ClienteListadoDto?> ObtenerPorIdAsync(Guid id)
         {
-            var cliente = await _context.Cliente
+            var cliente = await _context.Clientes
                 .Where(c => c.IdCliente == id)
                 .Select(c => new ClienteListadoDto
                 {
@@ -115,7 +115,7 @@ namespace app_turnos.Services
 
         public async Task<IEnumerable<ClienteListadoDto>> ObtenerTodosAsync(Guid idComercio)
         {
-            var clientes = await _context.Cliente
+            var clientes = await _context.Clientes
                 .Where(c => c.IdComercio == idComercio)
                 .Select(c => new ClienteListadoDto
                 {

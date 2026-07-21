@@ -18,7 +18,7 @@ namespace app_turnos.Services
 
         public async Task<RecursoListadoDto?> CrearAsync(Guid idComercio, RecursoCrearDto dto)
         {
-            var existe = await _context.Comercio.AnyAsync(c => c.IdComercio == idComercio);
+            var existe = await _context.Comercios.AnyAsync(c => c.IdComercio == idComercio);
 
             if (!existe)
             {
@@ -36,7 +36,7 @@ namespace app_turnos.Services
                EstaActivo = dto.EstaActivo
             };
 
-            _context.Recurso.Add(recurso);
+            _context.Recursos.Add(recurso);
             await _context.SaveChangesAsync();
 
             return new RecursoListadoDto
@@ -52,7 +52,7 @@ namespace app_turnos.Services
 
         public async Task<IEnumerable<RecursoListadoDto>> ObtenerTodosAsync(Guid idComercio)
         {
-            var recursos = await _context.Recurso
+            var recursos = await _context.Recursos
                 .Where(r => r.IdComercio == idComercio)
                 .Select(r => new RecursoListadoDto
                 {
@@ -70,7 +70,7 @@ namespace app_turnos.Services
 
         public async Task<RecursoListadoDto?> ObtenerPorIdAsync(Guid id)
         {
-            var recurso = await _context.Recurso
+            var recurso = await _context.Recursos
                 .Where(r => r.IdRecurso == id)
                 .Select(r => new RecursoListadoDto
                 {
@@ -87,7 +87,7 @@ namespace app_turnos.Services
 
         public async Task<RecursoListadoDto?> ActualizarAsync(Guid id_recurso, RecursoActualizarDto dto)
         {
-            var recurso = await _context.Recurso.FindAsync(id_recurso);
+            var recurso = await _context.Recursos.FindAsync(id_recurso);
             if (recurso == null)
             {
                 return null;
@@ -117,7 +117,7 @@ namespace app_turnos.Services
 
         public async Task<bool> EliminarAsync(Guid id)
         {
-            var recurso = await _context.Recurso.FindAsync(id);
+            var recurso = await _context.Recursos.FindAsync(id);
             if (recurso == null)
             {
                 return false;
@@ -125,7 +125,7 @@ namespace app_turnos.Services
 
             try
             {
-                _context.Recurso.Remove(recurso);
+                _context.Recursos.Remove(recurso);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException)

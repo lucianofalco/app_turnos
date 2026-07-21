@@ -17,7 +17,7 @@ namespace app_turnos.Services
 
         public async  Task<UsuarioListadoDto?> ActualizarAsync(Guid id_usuario, UsuarioActualizarDto dto)
         {
-            var usuario = await _context.Usuario.FindAsync(id_usuario);
+            var usuario = await _context.Usuarios.FindAsync(id_usuario);
             if (usuario == null) return null;
 
             usuario.NombreUsuario = dto.NombreUsuario;
@@ -39,9 +39,9 @@ namespace app_turnos.Services
 
         public async Task<UsuarioListadoDto?> CrearAsync(Guid idComercio, UsuarioCrearDto dto)
         {
-            var existe = await _context.Comercio.AnyAsync(c => c.IdComercio == idComercio);
+            var existe = await _context.Comercios.AnyAsync(c => c.IdComercio == idComercio);
 
-            var emailExiste = await _context.Usuario
+            var emailExiste = await _context.Usuarios
                 .AnyAsync(u => u.Email == dto.Email);
 
             if (!existe || emailExiste)
@@ -60,7 +60,7 @@ namespace app_turnos.Services
                 PasswordHash = dto.Password
             };
 
-            _context.Usuario.Add(usuario);
+            _context.Usuarios.Add(usuario);
             await _context.SaveChangesAsync();
 
             var usuarioDto = new UsuarioListadoDto
@@ -76,13 +76,13 @@ namespace app_turnos.Services
 
         public async Task<bool> EliminarAsync(Guid id)
         {
-            var usuario = await _context.Usuario.FindAsync(id);
+            var usuario = await _context.Usuarios.FindAsync(id);
             
             if (usuario == null) return false;
 
             try
             {
-                _context.Usuario.Remove(usuario);
+                _context.Usuarios.Remove(usuario);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException ) {
@@ -93,7 +93,7 @@ namespace app_turnos.Services
 
         public async Task<UsuarioListadoDto?> ObtenerPorIdAsync(Guid id)
         {
-            var usuario = await _context.Usuario
+            var usuario = await _context.Usuarios
                 .Where(u => u.IdUsuario == id)
                 .Select(u => new UsuarioListadoDto
                 {
@@ -108,7 +108,7 @@ namespace app_turnos.Services
 
         public async Task<IEnumerable<UsuarioListadoDto>> ObtenerTodosAsync(Guid idComercio)
         {
-            var usuarios = await _context.Usuario
+            var usuarios = await _context.Usuarios
                 .Where(u => u.IdComercio == idComercio)
                 .Select(u => new UsuarioListadoDto
                 {
