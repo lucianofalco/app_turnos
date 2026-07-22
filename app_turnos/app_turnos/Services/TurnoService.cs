@@ -1,5 +1,6 @@
 ﻿using app_turnos.Data;
 using app_turnos.DTOs.Turno;
+using app_turnos.Enums;
 using app_turnos.Interfaces;
 using app_turnos.Models;
 using Microsoft.EntityFrameworkCore;
@@ -25,21 +26,14 @@ namespace app_turnos.Services
                 throw new Exception("El turno no existe.");
             }
 
-            var estadosValidos = new[]
-            {
-                "Pendiente",
-                "Confirmado",
-                "Cancelado",
-                "Finalizado"
-            };
-
-            if (!estadosValidos.Contains(dto.EstadoTurno))
+            dto.EstadoTurno = dto.EstadoTurno.Trim();
+            if (!Enum.TryParse<EstadoTurno>(
+                dto.EstadoTurno,
+                true,
+                out var nuevoEstado))
             {
                 throw new Exception("Estado de turno inválido.");
             }
-
-            turno.EstadoTurno = dto.EstadoTurno;
-
             await _context.SaveChangesAsync();
         }
 
@@ -107,7 +101,7 @@ namespace app_turnos.Services
 
                 PrecioTurno = recurso.PrecioBase,
 
-                EstadoTurno = "Confirmado"
+                EstadoTurno = EstadoTurno.Confirmado.ToString()
             };
 
             _context.Turnos.Add(turno);
