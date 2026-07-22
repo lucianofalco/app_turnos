@@ -337,7 +337,38 @@ SET fecha_inicio='2026-07-21 12:30:00',
     fecha_fin='2026-07-21 13:30:00'
 WHERE id_recurso='1cb31324-707d-4a69-b159-ba2f14134989';
 
+
 UPDATE comercio
 SET hora_apertura = '08:00:00',
     hora_cierre = '23:00:00'
 WHERE id_comercio = 'bb14f005-7c08-47e2-b6e6-51dce54a9aef';
+
+
+SELECT 
+    r.id_recurso,
+    r.recurso,
+    c.id_comercio,
+    c.comercio,
+    c.hora_apertura,
+    c.hora_cierre
+FROM recurso r
+JOIN comercio c 
+ON r.id_comercio = c.id_comercio
+WHERE r.id_recurso = '1cb31324-707d-4a69-b159-ba2f14134989';
+
+UPDATE comercio
+SET 
+    hora_apertura = '20:00:00',
+    hora_cierre = '02:00:00'
+WHERE id_comercio = 'bb14f005-7c08-47e2-b6e6-51dce54a9aef';
+
+SELECT 
+    id_comercio,
+    comercio,
+    hora_apertura,
+    hora_cierre
+FROM comercio
+WHERE id_comercio = 'bb14f005-7c08-47e2-b6e6-51dce54a9aef';
+
+select * from recurso
+where id_comercio = 'bb14f005-7c08-47e2-b6e6-51dce54a9aef';
