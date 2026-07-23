@@ -60,5 +60,13 @@ namespace app_turnos.Controllers
 
             return NoContent();
         }
+
+        [HttpPatch("{idTurno}/reprogramar")]
+        public async Task<IActionResult> ReprogramarTurno(Guid idTurno, TurnoReprogramarDto dto)
+        {
+            await _service.ReprogramarTurnoAsync(idTurno, dto);
+
+            return NoContent();
+        }
     }
 }

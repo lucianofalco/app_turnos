@@ -13,5 +13,7 @@ namespace app_turnos.Interfaces
         Task<IEnumerable<TurnoListadoDto>> ObtenerTurnosPorClienteFechaAsync(Guid idCliente, DateOnly fecha);
 
         Task CambiarEstadoTurnoAsync(Guid idTurno, TurnoCambiarEstadoDto dto);
+
+        Task ReprogramarTurnoAsync(Guid idTurno, TurnoReprogramarDto dto);
     }
 }

@@ -1,8 +1,10 @@
 
-using Microsoft.EntityFrameworkCore;
 using app_turnos.Data;
 using app_turnos.Interfaces;
+using app_turnos.Middleware;
+
 using app_turnos.Services;
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -34,6 +36,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthorization();
 

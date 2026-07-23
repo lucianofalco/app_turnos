@@ -1,6 +1,7 @@
 ﻿using app_turnos.Data;
 using app_turnos.DTOs.Turno;
 using app_turnos.Enums;
+using app_turnos.Exceptions;
 using app_turnos.Interfaces;
 using app_turnos.Models;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ namespace app_turnos.Services
 
             if (turno == null)
             {
-                throw new Exception("El turno no existe.");
+                throw new AppException("El turno no existe.");
             }
 
             dto.EstadoTurno = dto.EstadoTurno.Trim();
@@ -32,63 +33,45 @@ namespace app_turnos.Services
                 true,
                 out var nuevoEstado))
             {
-                throw new Exception("Estado de turno inválido.");
+                throw new AppException("Estado de turno inválido.");
             }
+            turno.EstadoTurno = nuevoEstado.ToString();
             await _context.SaveChangesAsync();
         }
 
         public async Task<TurnoListadoDto> CrearTurnoAsync(TurnoCrearDto dto)
         {
             var recurso = await _context.Recursos
-            .Include(r => r.IdComercioNavigation)
-            .FirstOrDefaultAsync(r => r.IdRecurso == dto.IdRecurso);
+                .Include(r => r.IdComercioNavigation)
+                .FirstOrDefaultAsync(r => r.IdRecurso == dto.IdRecurso);
 
             if (recurso == null)
             {
-                throw new Exception("El recurso no existe.");
-            }
-            
-            if (recurso.EstaActivo == false)
-            {
-                throw new Exception("El recurso no está activo.");
+                throw new AppException("El recurso no existe.");
             }
 
-            var cliente = await _context.Clientes.FirstOrDefaultAsync(c => c.IdCliente == dto.IdCliente);
+            if (recurso.EstaActivo == false)
+            {
+                throw new AppException("El recurso no está activo.");
+            }
+
+            var cliente = await _context.Clientes
+                .FirstOrDefaultAsync(c => c.IdCliente == dto.IdCliente);
 
             if (cliente == null)
             {
-                throw new Exception("El cliente no existe.");
+                throw new AppException("El cliente no existe.");
             }
 
             var fechaHoraInicio = dto.FechaHoraInicio;
-
             var fechaHoraFin = fechaHoraInicio.AddMinutes(recurso.DuracionTurnoMinutos);
 
-            var comercio = recurso.IdComercioNavigation;
+            ValidarHorarioComercio(recurso, fechaHoraInicio);
 
-            var apertura = dto.FechaHoraInicio.Date + comercio.HoraApertura.ToTimeSpan();
-            var cierre = dto.FechaHoraInicio.Date + comercio.HoraCierre.ToTimeSpan();
-
-            if (cierre <= apertura)
-            {
-                cierre = cierre.AddDays(1);
-            }
-
-            if (fechaHoraInicio < apertura || fechaHoraFin > cierre)
-            {
-                throw new Exception("El turno está fuera del horario del comercio.");
-            }
-
-            var turnoExistente = await _context.Turnos
-            .AnyAsync(t =>
-                t.IdRecurso == dto.IdRecurso &&
-                t.FechaInicio < fechaHoraFin &&
-                t.FechaFin > fechaHoraInicio);
-
-            if (turnoExistente)
-            {
-                throw new InvalidOperationException("Ya existe un turno en ese horario.");
-            }
+            await ValidarSuperposicionAsync(
+                dto.IdRecurso,
+                fechaHoraInicio,
+                fechaHoraFin);
 
             var turno = new Turno
             {
@@ -118,7 +101,6 @@ namespace app_turnos.Services
                 EstadoTurno = turno.EstadoTurno,
                 PrecioTurno = turno.PrecioTurno
             };
-
         }
 
         public async Task<TurnoListadoDto?> ObtenerTurnoPorIdAsync(Guid idTurno)
@@ -185,8 +167,86 @@ namespace app_turnos.Services
                     PrecioTurno = t.PrecioTurno
                 })
             .OrderBy(t => t.FechaInicio).ToListAsync();
-
             return turnos;
         }
+
+        private void ValidarHorarioComercio(Recurso recurso,DateTime fechaHoraInicio)
+        {
+            var fechaHoraFin = fechaHoraInicio.AddMinutes(recurso.DuracionTurnoMinutos);
+
+            var comercio = recurso.IdComercioNavigation;
+
+            var apertura = fechaHoraInicio.Date + comercio.HoraApertura.ToTimeSpan();
+            var cierre = fechaHoraInicio.Date + comercio.HoraCierre.ToTimeSpan();
+
+            if (cierre <= apertura)
+            {
+                cierre = cierre.AddDays(1);
+            }
+
+            if (fechaHoraInicio < apertura || fechaHoraFin > cierre)
+            {
+                throw new AppException("El turno está fuera del horario del comercio.");
+            }
+        }
+
+        private async Task ValidarSuperposicionAsync(Guid idRecurso, DateTime fechaHoraInicio, DateTime fechaHoraFin,Guid? idTurnoIgnorar = null)
+        {
+            var turnoExistente = await _context.Turnos
+            .AnyAsync(t =>
+                t.IdRecurso == idRecurso &&
+                t.IdTurno != idTurnoIgnorar &&
+                t.FechaInicio < fechaHoraFin &&
+                t.FechaFin > fechaHoraInicio);
+
+            if (turnoExistente)
+            {
+                throw new AppException("Ya existe un turno en ese horario.");
+            }
+        }
+
+        public async Task ReprogramarTurnoAsync(Guid idTurno,TurnoReprogramarDto dto)
+        {
+            var turno = await _context.Turnos
+                .Include(t => t.IdRecursoNavigation)
+                .ThenInclude(r => r.IdComercioNavigation)
+                .FirstOrDefaultAsync(t => t.IdTurno == idTurno);
+
+            if (turno == null)
+            {
+                throw new AppException("El turno no existe.");
+            }
+
+            if (turno.EstadoTurno == EstadoTurno.Cancelado.ToString())
+            {
+                throw new AppException("No se puede reprogramar un turno cancelado.");
+            }
+
+            if (turno.IdRecursoNavigation.EstaActivo==false)
+            {
+                throw new AppException("El recurso no está activo.");
+            }
+
+            var nuevaFechaInicio = dto.FechaHoraInicio;
+
+            var nuevaFechaFin = nuevaFechaInicio.AddMinutes(
+                turno.IdRecursoNavigation.DuracionTurnoMinutos);
+
+            ValidarHorarioComercio(
+                turno.IdRecursoNavigation,
+                nuevaFechaInicio);
+
+            await ValidarSuperposicionAsync(
+                turno.IdRecurso,
+                nuevaFechaInicio,
+                nuevaFechaFin,
+                turno.IdTurno);
+
+            turno.FechaInicio = nuevaFechaInicio;
+            turno.FechaFin = nuevaFechaFin;
+
+            await _context.SaveChangesAsync();
+        }
+
     }
 }
