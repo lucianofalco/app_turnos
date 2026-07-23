@@ -1,8 +1,10 @@
 ﻿
 using app_turnos.DTOs.Usuario;
 using app_turnos.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace app_turnos.Controllers
 {
@@ -72,6 +74,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Eliminar(Guid id)
         {
             var eliminado = await _service.EliminarAsync(id);

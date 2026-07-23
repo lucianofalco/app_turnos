@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using app_turnos.DTOs.Turno;
+using Microsoft.AspNetCore.Authorization;
 
 namespace app_turnos.Controllers
 {
@@ -25,6 +26,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{idTurno}")]
+        [Authorize]
         public async Task<ActionResult<TurnoListadoDto?>> ObtenerTurnoPorId(Guid idTurno)
         {
             var turno = await _service.ObtenerTurnoPorIdAsync(idTurno);
