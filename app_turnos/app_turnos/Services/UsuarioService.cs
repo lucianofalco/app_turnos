@@ -3,6 +3,9 @@ using app_turnos.DTOs.Usuario;
 using app_turnos.Interfaces;
 using app_turnos.Models;
 using Microsoft.EntityFrameworkCore;
+using app_turnos.Enums;
+using app_turnos.Exceptions;
+using BCrypt.Net;
 
 namespace app_turnos.Services
 {
@@ -18,11 +21,30 @@ namespace app_turnos.Services
         public async  Task<UsuarioListadoDto?> ActualizarAsync(Guid id_usuario, UsuarioActualizarDto dto)
         {
             var usuario = await _context.Usuarios.FindAsync(id_usuario);
-            if (usuario == null) return null;
+
+            if (usuario == null)
+            {
+                throw new AppException("El usuario no existe.");
+            }
+
+            if (!Enum.TryParse<RolUsuario>(dto.Rol, true, out var rol))
+            {
+                throw new AppException("Rol inválido.");
+            }
+
+            var emailExiste = await _context.Usuarios
+            .AnyAsync(u =>
+                u.Email == dto.Email &&
+                u.IdUsuario != id_usuario);
+            
+            if (emailExiste)
+            {
+                throw new AppException("El email ya está registrado.");
+            }
 
             usuario.NombreUsuario = dto.NombreUsuario;
             usuario.Email = dto.Email;
-            usuario.Rol = dto.Rol;
+            usuario.Rol = rol.ToString();
 
             await _context.SaveChangesAsync();
 
@@ -44,20 +66,29 @@ namespace app_turnos.Services
             var emailExiste = await _context.Usuarios
                 .AnyAsync(u => u.Email == dto.Email);
 
-            if (!existe || emailExiste)
+            if (!existe)
             {
-                return null;
+                throw new AppException("El comercio no existe.");
+            }
+
+            if (emailExiste)
+            {
+                throw new AppException("El email ya está registrado.");
+            }
+
+            if (!Enum.TryParse<RolUsuario>(dto.Rol,true,out var rol))
+            {
+                 throw new AppException("Rol inválido.");
             }
 
             var usuario = new Usuario
             {
                 NombreUsuario = dto.NombreUsuario,
                 Email = dto.Email,
-                Rol = dto.Rol,
+                Rol = rol.ToString(),
                 IdComercio = idComercio,
 
-                // TODO: Reemplazar por BCrypt antes de implementar Login.
-                PasswordHash = dto.Password
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password)
             };
 
             _context.Usuarios.Add(usuario);
@@ -77,17 +108,32 @@ namespace app_turnos.Services
         public async Task<bool> EliminarAsync(Guid id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
-            
-            if (usuario == null) return false;
+
+            if (usuario == null)
+            {
+                throw new AppException("El usuario no existe.");
+            }
+
+            var tieneTurnos = await _context.Turnos
+                .AnyAsync(t => t.IdUsuarioCreador == id);
+
+            if (tieneTurnos)
+            {
+                throw new AppException(
+                    "No se puede eliminar el usuario porque tiene turnos asociados.");
+            }
 
             try
             {
                 _context.Usuarios.Remove(usuario);
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateException ) {
-                return false;
+            catch (DbUpdateException)
+            {
+                throw new AppException(
+                    "No fue posible eliminar el usuario porque está siendo utilizado por otros registros.");
             }
+
             return true;
         }
 
