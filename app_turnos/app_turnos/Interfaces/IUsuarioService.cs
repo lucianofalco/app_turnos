@@ -9,9 +9,10 @@ namespace app_turnos.Interfaces
 
         Task<UsuarioListadoDto?> CrearAsync(Guid idComercio, UsuarioCrearDto dto);
 
-        Task<UsuarioListadoDto?> ObtenerPorIdAsync(Guid id);
+        Task<UsuarioListadoDto?> ObtenerPorIdAsync(Guid idUsuario , Guid idComercio);
 
-        Task<UsuarioListadoDto?> ActualizarAsync(Guid id_usuario, UsuarioActualizarDto dto);
-        Task<bool> EliminarAsync(Guid id);
+        Task<UsuarioListadoDto?> ActualizarAsync(Guid idUsuario, Guid idComercio, UsuarioActualizarDto dto);
+        Task<bool> EliminarAsync(Guid idUsuario, Guid idComercio);
+
     }
 }

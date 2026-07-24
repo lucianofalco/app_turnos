@@ -6,8 +6,6 @@
 
         public Guid IdCliente { get; set; }
 
-        //public Guid? IdUsuarioCreador { get; set; }
-
         public DateTime FechaHoraInicio { get; set; }
     }
 }

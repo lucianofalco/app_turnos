@@ -18,9 +18,12 @@ namespace app_turnos.Services
             _context = context;
         }
 
-        public async  Task<UsuarioListadoDto?> ActualizarAsync(Guid id_usuario, UsuarioActualizarDto dto)
+        public async  Task<UsuarioListadoDto?> ActualizarAsync(Guid idUsuario, Guid idComercio, UsuarioActualizarDto dto)
         {
-            var usuario = await _context.Usuarios.FindAsync(id_usuario);
+            var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(u =>
+                u.IdUsuario == idUsuario &&
+                u.IdComercio == idComercio);
 
             if (usuario == null)
             {
@@ -35,7 +38,7 @@ namespace app_turnos.Services
             var emailExiste = await _context.Usuarios
             .AnyAsync(u =>
                 u.Email == dto.Email &&
-                u.IdUsuario != id_usuario);
+                u.IdUsuario != idUsuario);
             
             if (emailExiste)
             {
@@ -105,9 +108,10 @@ namespace app_turnos.Services
             return usuarioDto;
         }
 
-        public async Task<bool> EliminarAsync(Guid id)
+        public async Task<bool> EliminarAsync(Guid idUsuario, Guid idComercio)
         {
-            var usuario = await _context.Usuarios.FindAsync(id);
+            var usuario = await _context.Usuarios
+                .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario && u.IdComercio == idComercio);  
 
             if (usuario == null)
             {
@@ -115,7 +119,7 @@ namespace app_turnos.Services
             }
 
             var tieneTurnos = await _context.Turnos
-                .AnyAsync(t => t.IdUsuarioCreador == id);
+                .AnyAsync(t => t.IdUsuarioCreador == idUsuario);
 
             if (tieneTurnos)
             {
@@ -137,10 +141,10 @@ namespace app_turnos.Services
             return true;
         }
 
-        public async Task<UsuarioListadoDto?> ObtenerPorIdAsync(Guid id)
+        public async Task<UsuarioListadoDto?> ObtenerPorIdAsync(Guid idUsuario , Guid idComercio)
         {
             var usuario = await _context.Usuarios
-                .Where(u => u.IdUsuario == id)
+                .Where(u => u.IdUsuario == idUsuario && u.IdComercio == idComercio)
                 .Select(u => new UsuarioListadoDto
                 {
                     idUsuario = u.IdUsuario,

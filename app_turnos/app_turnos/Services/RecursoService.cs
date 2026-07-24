@@ -85,9 +85,12 @@ namespace app_turnos.Services
             return recurso;
         }
 
-        public async Task<RecursoListadoDto?> ActualizarAsync(Guid id_recurso, RecursoActualizarDto dto)
+        public async Task<RecursoListadoDto?> ActualizarAsync(Guid id_recurso, Guid id_Comercio ,RecursoActualizarDto dto)
         {
-            var recurso = await _context.Recursos.FindAsync(id_recurso);
+            var recurso = await _context.Recursos
+                .Where(r => r.IdRecurso == id_recurso && r.IdComercio == id_Comercio)
+                .FirstOrDefaultAsync();
+
             if (recurso == null)
             {
                 return null;
@@ -115,9 +118,12 @@ namespace app_turnos.Services
             return recursoDto;
         }
 
-        public async Task<bool> EliminarAsync(Guid id)
+        public async Task<bool> EliminarAsync(Guid id , Guid idComercio)
         {
-            var recurso = await _context.Recursos.FindAsync(id);
+       
+            var recurso = await _context.Recursos
+                .Where(r => r.IdRecurso == id && r.IdComercio == idComercio)
+                .FirstOrDefaultAsync();
             if (recurso == null)
             {
                 return false;
@@ -136,5 +142,7 @@ namespace app_turnos.Services
 
             return true;
         }
+
+ 
     }
 }

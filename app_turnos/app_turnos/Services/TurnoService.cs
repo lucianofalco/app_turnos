@@ -17,10 +17,12 @@ namespace app_turnos.Services
             _context = context;
         }
 
-        public async Task CambiarEstadoTurnoAsync(Guid idTurno, TurnoCambiarEstadoDto dto)
+        public async Task CambiarEstadoTurnoAsync(Guid idTurno, Guid idComercio, TurnoCambiarEstadoDto dto)
         {
             var turno = await _context.Turnos
-                .FirstOrDefaultAsync(t => t.IdTurno == idTurno);
+                .Include(t => t.IdRecursoNavigation)
+                .ThenInclude(r => r.IdComercioNavigation)
+                .FirstOrDefaultAsync(t => t.IdTurno == idTurno && t.IdRecursoNavigation.IdComercio == idComercio);
 
             if (turno == null)
             {
@@ -56,7 +58,9 @@ namespace app_turnos.Services
             }
 
             var cliente = await _context.Clientes
-                .FirstOrDefaultAsync(c => c.IdCliente == dto.IdCliente);
+            .FirstOrDefaultAsync(c =>
+                c.IdCliente == dto.IdCliente &&
+                c.IdComercio == recurso.IdComercio);
 
             if (cliente == null)
             {
@@ -103,10 +107,10 @@ namespace app_turnos.Services
             };
         }
 
-        public async Task<TurnoListadoDto?> ObtenerTurnoPorIdAsync(Guid idTurno)
+        public async Task<TurnoListadoDto?> ObtenerTurnoPorIdAsync(Guid idTurno, Guid idComercio)
         {
             var turno = await _context.Turnos
-                .Where(t => t.IdTurno == idTurno)
+                .Where(t => t.IdTurno == idTurno && t.IdRecursoNavigation.IdComercio == idComercio)
                 .Select(t => new TurnoListadoDto
                 {
                     IdTurno = t.IdTurno,
@@ -121,7 +125,7 @@ namespace app_turnos.Services
             return turno;
         }
 
-        public async Task<IEnumerable<TurnoListadoDto>> ObtenerTurnosPorClienteFechaAsync(Guid idCliente, DateOnly fecha)
+        public async Task<IEnumerable<TurnoListadoDto>> ObtenerTurnosPorClienteFechaAsync(Guid idCliente, Guid idComercio, DateOnly fecha)
         {
             var inicioDia = fecha.ToDateTime(TimeOnly.MinValue);
             var finDia = inicioDia.AddDays(1);
@@ -129,6 +133,7 @@ namespace app_turnos.Services
             var turnos = await _context.Turnos
                 .Where(t =>
                     t.IdCliente == idCliente &&
+                    t.IdRecursoNavigation.IdComercio == idComercio &&
                     t.FechaInicio >= inicioDia &&
                     t.FechaInicio < finDia)
                 .Select(t => new TurnoListadoDto
@@ -152,11 +157,11 @@ namespace app_turnos.Services
 
             var finDia = inicioDia.AddDays(1);
 
-            var turnos = await _context.Turnos
-            .Where(t =>
+            var turnos = await _context.Turnos.Where(t =>
                 t.IdRecursoNavigation.IdComercio == idComercio &&
                 t.FechaInicio >= inicioDia &&
-                t.FechaInicio < finDia).Select(t => new TurnoListadoDto
+                t.FechaInicio < finDia)
+                .Select(t => new TurnoListadoDto
                 {
                     IdTurno = t.IdTurno,
                     IdRecurso = t.IdRecurso,
@@ -166,7 +171,8 @@ namespace app_turnos.Services
                     EstadoTurno = t.EstadoTurno,
                     PrecioTurno = t.PrecioTurno
                 })
-            .OrderBy(t => t.FechaInicio).ToListAsync();
+                .OrderBy(t => t.FechaInicio)
+                .ToListAsync();
             return turnos;
         }
 
@@ -205,12 +211,12 @@ namespace app_turnos.Services
             }
         }
 
-        public async Task ReprogramarTurnoAsync(Guid idTurno,TurnoReprogramarDto dto)
+        public async Task ReprogramarTurnoAsync(Guid idTurno, Guid idComercio, TurnoReprogramarDto dto)
         {
             var turno = await _context.Turnos
                 .Include(t => t.IdRecursoNavigation)
                 .ThenInclude(r => r.IdComercioNavigation)
-                .FirstOrDefaultAsync(t => t.IdTurno == idTurno);
+                .FirstOrDefaultAsync(t => t.IdTurno == idTurno && t.IdRecursoNavigation.IdComercio == idComercio);
 
             if (turno == null)
             {
@@ -248,9 +254,12 @@ namespace app_turnos.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task EliminarTurnoAsync(Guid idTurno)
+        public async Task EliminarTurnoAsync(Guid idTurno, Guid idComercio)
         {
-            var turno = await _context.Turnos.FindAsync(idTurno);
+            var turno = await _context.Turnos
+                .Include(t => t.IdRecursoNavigation)
+                .ThenInclude(r => r.IdComercioNavigation)
+                .FirstOrDefaultAsync(t => t.IdTurno == idTurno && t.IdRecursoNavigation.IdComercio == idComercio);
 
 
             if (turno == null)

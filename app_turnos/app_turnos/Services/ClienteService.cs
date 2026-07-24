@@ -15,9 +15,11 @@ namespace app_turnos.Services
             _context = context;
         }
 
-        public async Task<ClienteListadoDto?> ActualizarAsync(Guid idCliente, ClienteActualizarDto dto)
+        public async Task<ClienteListadoDto?> ActualizarAsync(Guid idCliente, Guid idComercio, ClienteActualizarDto dto)
         {
-            var cliente = await _context.Clientes.FindAsync(idCliente);
+            var cliente = await _context.Clientes
+                .Where(c => c.IdCliente == idCliente && c.IdComercio == idComercio)
+                .FirstOrDefaultAsync();
 
             if (cliente == null) {
                 return null;
@@ -76,10 +78,13 @@ namespace app_turnos.Services
             return clientedto;
         }
 
-        public async Task<bool> EliminarAsync(Guid id)
+        public async Task<bool> EliminarAsync(Guid id , Guid idComercio)
         {
 
-            var cliente = await _context.Clientes.FindAsync(id);
+            var cliente = await _context.Clientes
+                .Where(c => c.IdCliente == id && c.IdComercio == idComercio)
+                .FirstOrDefaultAsync();
+
             if (cliente == null)
             {
                 return false;

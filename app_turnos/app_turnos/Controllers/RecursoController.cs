@@ -68,11 +68,12 @@ namespace app_turnos.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] RecursoActualizarDto dto)
         {
+            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var recurso = await _service.ActualizarAsync(id, dto);
+            var recurso = await _service.ActualizarAsync(id, idComercio, dto);
             if (recurso is null)
             {
                 return NotFound();
@@ -84,7 +85,8 @@ namespace app_turnos.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Eliminar(Guid id)
         {
-            var eliminado = await _service.EliminarAsync(id);
+            var idComercio = ObtenerIdComercioToken();
+            var eliminado = await _service.EliminarAsync(id, idComercio);
             if (!eliminado)
             {
                 return NotFound();

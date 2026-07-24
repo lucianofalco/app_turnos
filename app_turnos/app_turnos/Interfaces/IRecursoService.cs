@@ -11,8 +11,8 @@ namespace app_turnos.Interfaces
 
         Task<RecursoListadoDto?> ObtenerPorIdAsync(Guid idRecurso , Guid idComercio);
 
-        Task<RecursoListadoDto?> ActualizarAsync(Guid id_recurso , RecursoActualizarDto dto);
-        Task<bool> EliminarAsync(Guid id);
+        Task<RecursoListadoDto?> ActualizarAsync(Guid id_recurso , Guid idComercio, RecursoActualizarDto dto);
+        Task<bool> EliminarAsync(Guid id , Guid idComercio);
     }
 }
 

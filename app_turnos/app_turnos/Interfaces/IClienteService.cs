@@ -10,8 +10,8 @@ namespace app_turnos.Interfaces
 
         Task<ClienteListadoDto?> CrearAsync(Guid id_comercio, ClienteCrearDto dto);
 
-        Task<ClienteListadoDto?> ActualizarAsync(Guid idCliente, ClienteActualizarDto dto);
+        Task<ClienteListadoDto?> ActualizarAsync(Guid idCliente,Guid idComercio ,ClienteActualizarDto dto);
 
-        Task<bool> EliminarAsync(Guid id);
+        Task<bool> EliminarAsync(Guid id, Guid idComercio);
     }
 }

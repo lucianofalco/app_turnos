@@ -1,8 +1,9 @@
-﻿using app_turnos.Interfaces;
+﻿using app_turnos.DTOs.Turno;
+using app_turnos.Exceptions;
+using app_turnos.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using app_turnos.DTOs.Turno;
-using Microsoft.AspNetCore.Authorization;
 
 namespace app_turnos.Controllers
 {
@@ -37,7 +38,8 @@ namespace app_turnos.Controllers
         [HttpGet("{idTurno}")]
         public async Task<ActionResult<TurnoListadoDto?>> ObtenerTurnoPorId(Guid idTurno)
         {
-            var turno = await _service.ObtenerTurnoPorIdAsync(idTurno);
+            var idComercio = ObtenerIdComercioToken();
+            var turno = await _service.ObtenerTurnoPorIdAsync(idTurno , idComercio);
 
             if (turno == null)
             {
@@ -47,9 +49,10 @@ namespace app_turnos.Controllers
             return Ok(turno);
         }
 
-        [HttpGet("comercio/{idComercio}")]
-        public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorComercioFecha(Guid idComercio, [FromQuery] DateOnly fecha)
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorComercioFecha([FromQuery] DateOnly fecha)
         {
+            var idComercio = ObtenerIdComercioToken();
             var turnos = await _service.ObtenerTurnosPorComercioFechaAsync(idComercio, fecha);
 
             return Ok(turnos);
@@ -58,23 +61,26 @@ namespace app_turnos.Controllers
         [HttpGet("cliente/{idCliente}")]
         public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorClienteFecha(Guid idCliente, [FromQuery] DateOnly fecha)
         {
-            var turnos = await _service.ObtenerTurnosPorClienteFechaAsync(idCliente, fecha);
+            var idComercio = ObtenerIdComercioToken();
+            var turnos = await _service.ObtenerTurnosPorClienteFechaAsync(idCliente, idComercio, fecha);
 
             return Ok(turnos);
         }
 
         [HttpPatch("{idTurno}/estado")]
-        public async Task<IActionResult> CambiarEstadoTurno(Guid idTurno, TurnoCambiarEstadoDto dto)
+        public async Task<IActionResult> CambiarEstadoTurno(Guid idTurno ,TurnoCambiarEstadoDto dto)
         {
-            await _service.CambiarEstadoTurnoAsync(idTurno, dto);
+            var idComercio = ObtenerIdComercioToken();
+            await _service.CambiarEstadoTurnoAsync(idTurno, idComercio, dto);
 
             return NoContent();
         }
 
         [HttpPatch("{idTurno}/reprogramar")]
-        public async Task<IActionResult> ReprogramarTurno(Guid idTurno, TurnoReprogramarDto dto)
+        public async Task<IActionResult> ReprogramarTurno(Guid idTurno,TurnoReprogramarDto dto)
         {
-            await _service.ReprogramarTurnoAsync(idTurno, dto);
+            var idComercio = ObtenerIdComercioToken();
+            await _service.ReprogramarTurnoAsync(idTurno, idComercio, dto);
 
             return NoContent();
         }
@@ -83,8 +89,21 @@ namespace app_turnos.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> EliminarTurno(Guid idTurno)
         {
-            await _service.EliminarTurnoAsync(idTurno);
+            var idComercio = ObtenerIdComercioToken();
+            await _service.EliminarTurnoAsync(idTurno , idComercio);
             return NoContent();
+        }
+
+        private Guid ObtenerIdComercioToken()
+        {
+            var claim = User.FindFirst("IdComercio");
+
+            if (claim == null)
+            {
+                throw new AppException("El token no contiene el comercio del usuario.");
+            }
+
+            return Guid.Parse(claim.Value);
         }
     }
 }
