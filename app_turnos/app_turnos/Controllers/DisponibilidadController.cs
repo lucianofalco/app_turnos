@@ -9,6 +9,7 @@ namespace app_turnos.Controllers
     //GET /api/Disponibilidad/recurso/{idRecurso}?fecha=2026-07-20
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador,Empleado")]
     public class DisponibilidadController : ControllerBase
     {
         private readonly IDisponibilidadService _service;
@@ -19,7 +20,6 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("recurso/{idRecurso:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> ObtenerDisponibilidad(Guid idRecurso, [FromQuery] DateOnly fecha)
         {
             var disponibilidad = await _service.ObtenerDisponibilidadAsync(idRecurso, fecha);

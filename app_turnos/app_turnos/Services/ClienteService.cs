@@ -98,17 +98,18 @@ namespace app_turnos.Services
             return true;
         }
 
-        public async Task<ClienteListadoDto?> ObtenerPorIdAsync(Guid id)
+        public async Task<ClienteListadoDto?> ObtenerPorIdAsync(Guid idCliente , Guid idComercio)
         {
             var cliente = await _context.Clientes
-                .Where(c => c.IdCliente == id)
-                .Select(c => new ClienteListadoDto
-                {
-                    IdCliente = c.IdCliente,
-                    nombreCliente = c.NombreCliente,
-                    telefono = c.Telefono
-                })
-                .FirstOrDefaultAsync();
+        .Where(c => c.IdCliente == idCliente &&
+                    c.IdComercio == idComercio)
+        .Select(c => new ClienteListadoDto
+        {
+            IdCliente = c.IdCliente,
+            nombreCliente = c.NombreCliente,
+            telefono = c.Telefono
+        }   )
+        .FirstOrDefaultAsync();
 
             return cliente;
         }

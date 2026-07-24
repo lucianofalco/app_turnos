@@ -9,6 +9,7 @@ namespace app_turnos.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador,Empleado")]
     public class ComercioController : ControllerBase
     {
         private readonly IComercioService _service;
@@ -18,7 +19,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Administrador,Empleado")]
+       
         public async Task<IActionResult> ObtenerTodos()
         {
             var comercios = await _service.ObtenerTodosAsync();
@@ -26,7 +27,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
+        
         public async Task<IActionResult> Obtener(Guid id)
         {
             var comercio = await _service.ObtenerPorIdAsync(id);

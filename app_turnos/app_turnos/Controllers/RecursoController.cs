@@ -1,6 +1,7 @@
 ﻿using app_turnos.Controllers;
 using app_turnos.DTOs.Comercio;
 using app_turnos.DTOs.Recurso;
+using app_turnos.Exceptions;
 using app_turnos.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -10,6 +11,7 @@ namespace app_turnos.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador,Empleado")]
     public class RecursoController : ControllerBase
     {
         private readonly IRecursoService _service;
@@ -19,19 +21,20 @@ namespace app_turnos.Controllers
             _service = service;
         }
 
-        [HttpGet("comercio/{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
-        public async Task<IActionResult> obtenerTodos(Guid id)
+        [HttpGet]
+        public async Task<IActionResult> obtenerTodos()
         {
-            var recursosComercio = await _service.ObtenerTodosAsync(id);
+            var idComercio = ObtenerIdComercioToken();
+            var recursosComercio = await _service.ObtenerTodosAsync(idComercio);
 
             return Ok(recursosComercio);
         }
 
-        [HttpPost("comercio/{idComercio:guid}")]
+        [HttpPost]
         [Authorize(Roles = "Administrador")]
-        public async Task<IActionResult> Crear(Guid idComercio, [FromBody] RecursoCrearDto dto)
+        public async Task<IActionResult> Crear([FromBody] RecursoCrearDto dto)
         {
+            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -50,10 +53,10 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
-            var recurso = await _service.ObtenerPorIdAsync(id);
+            var idComercio = ObtenerIdComercioToken();
+            var recurso = await _service.ObtenerPorIdAsync(id, idComercio);
             if (recurso is null)
             {
                 return NotFound();
@@ -87,6 +90,18 @@ namespace app_turnos.Controllers
                 return NotFound();
             }
             return NoContent();
+        }
+
+        private Guid ObtenerIdComercioToken()
+        {
+            var claim = User.FindFirst("IdComercio");
+
+            if (claim == null)
+            {
+                throw new AppException("El token no contiene el comercio del usuario.");
+            }
+
+            return Guid.Parse(claim.Value);
         }
     }
 }

@@ -68,10 +68,10 @@ namespace app_turnos.Services
             return recursos;
         }
 
-        public async Task<RecursoListadoDto?> ObtenerPorIdAsync(Guid id)
+        public async Task<RecursoListadoDto?> ObtenerPorIdAsync(Guid idRecurso , Guid idComercio)
         {
             var recurso = await _context.Recursos
-                .Where(r => r.IdRecurso == id)
+                .Where(r => r.IdRecurso == idRecurso && r.IdComercio == idComercio)
                 .Select(r => new RecursoListadoDto
                 {
                     IdRecurso = r.IdRecurso,

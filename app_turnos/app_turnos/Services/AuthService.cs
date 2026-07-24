@@ -39,7 +39,8 @@ namespace app_turnos.Services
                 new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
                 new Claim(ClaimTypes.Name, usuario.NombreUsuario),
                 new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim(ClaimTypes.Role, usuario.Rol)
+                new Claim(ClaimTypes.Role, usuario.Rol),
+                new Claim("IdComercio", usuario.IdComercio.ToString())
             };
 
             var token = new JwtSecurityToken(
@@ -75,7 +76,8 @@ namespace app_turnos.Services
                 Token = GenerarToken(usuario),
                 IdUsuario = usuario.IdUsuario,
                 NombreUsuario = usuario.NombreUsuario,
-                Rol = usuario.Rol
+                Rol = usuario.Rol,
+                IdComercio = usuario.IdComercio
             };
         }
     }

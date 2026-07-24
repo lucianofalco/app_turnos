@@ -39,7 +39,7 @@ namespace app_turnos.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task<TurnoListadoDto> CrearTurnoAsync(TurnoCrearDto dto)
+        public async Task<TurnoListadoDto> CrearTurnoAsync(Guid idUsuario,TurnoCrearDto dto)
         {
             var recurso = await _context.Recursos
                 .Include(r => r.IdComercioNavigation)
@@ -77,7 +77,7 @@ namespace app_turnos.Services
             {
                 IdRecurso = dto.IdRecurso,
                 IdCliente = dto.IdCliente,
-                IdUsuarioCreador = dto.IdUsuarioCreador,
+                IdUsuarioCreador = idUsuario,
 
                 FechaInicio = fechaHoraInicio,
                 FechaFin = fechaHoraFin,
@@ -248,13 +248,14 @@ namespace app_turnos.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> EliminarTurnoAsync(Guid idTurno)
+        public async Task EliminarTurnoAsync(Guid idTurno)
         {
             var turno = await _context.Turnos.FindAsync(idTurno);
 
+
             if (turno == null)
             {
-                return false;
+                throw new AppException("El turno no existe.");
             }
 
             try
@@ -262,12 +263,10 @@ namespace app_turnos.Services
                 _context.Turnos.Remove(turno);
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException)
             {
-                return false;
+                throw new AppException("No se puede eliminar el turno porque tiene información relacionada.");
             }
-            
-            return true;
 
 
         }

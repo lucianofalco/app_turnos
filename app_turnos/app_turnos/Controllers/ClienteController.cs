@@ -1,14 +1,17 @@
 ﻿using app_turnos.DTOs.Cliente;
 using app_turnos.DTOs.Recurso;
+using app_turnos.Exceptions;
 using app_turnos.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace app_turnos.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador,Empleado")]
     public class ClienteController : ControllerBase
     {
         private readonly IClienteService _service;
@@ -18,19 +21,26 @@ namespace app_turnos.Controllers
             _service = service;
         }
 
-        [HttpGet("comercio/{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
-        public async Task<IActionResult> obtenerTodos(Guid id)
+        [HttpGet]
+        
+        public async Task<IActionResult> obtenerTodos()
         {
-            var clientesComercio = await _service.ObtenerTodosAsync(id);
+            //var clientesComercio = await _service.ObtenerTodosAsync(id);
+
+            var idComercio = ObtenerIdComercioToken();
+
+            var clientesComercio = await _service.ObtenerTodosAsync(idComercio);
 
             return Ok(clientesComercio);
+
+
         }
 
-        [HttpPost("comercio/{idComercio:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
-        public async Task<IActionResult> Crear(Guid idComercio, [FromBody] ClienteCrearDto dto)
+        [HttpPost]
+       
+        public async Task<IActionResult> Crear([FromBody] ClienteCrearDto dto)
         {
+            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -49,10 +59,11 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
+       
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
-            var cliente = await _service.ObtenerPorIdAsync(id);
+            var idComercio = ObtenerIdComercioToken();
+            var cliente = await _service.ObtenerPorIdAsync(id , idComercio);
             if (cliente is null)
             {
                 return NotFound();
@@ -61,7 +72,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = "Administrador,Empleado")]
+       
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] ClienteActualizarDto dto)
         {
             if (!ModelState.IsValid)
@@ -86,6 +97,18 @@ namespace app_turnos.Controllers
                 return NotFound();
             }
             return NoContent();
+        }
+
+        private Guid ObtenerIdComercioToken()
+        {
+            var claim = User.FindFirst("IdComercio");
+
+            if (claim == null)
+            {
+                throw new AppException("El token no contiene el comercio del usuario.");
+            }
+
+            return Guid.Parse(claim.Value);
         }
     }
 }

@@ -10,6 +10,7 @@ namespace app_turnos.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador")]
     public class UsuarioController : ControllerBase
     {
         private readonly IUsuarioService _service;
@@ -20,7 +21,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("comercio/{id:guid}")]
-        [Authorize(Roles = "Administrador")]
+    
         public async Task<IActionResult> obtenerTodos(Guid id)
         {
             var usuariosComercio = await _service.ObtenerTodosAsync(id);
@@ -29,7 +30,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = "Administrador")]
+        
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
             var cliente = await _service.ObtenerPorIdAsync(id);
@@ -41,7 +42,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPost("comercio/{idComercio:guid}")]
-        [Authorize(Roles = "Administrador")]
+  
         public async Task<IActionResult> Crear(Guid idComercio, [FromBody] UsuarioCrearDto dto)
         {
             if (!ModelState.IsValid)
@@ -62,7 +63,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = "Administrador")]
+        
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] UsuarioActualizarDto dto)
         {
             if (!ModelState.IsValid)
@@ -78,7 +79,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = "Administrador")]
+        
         public async Task<IActionResult> Eliminar(Guid id)
         {
             var eliminado = await _service.EliminarAsync(id);

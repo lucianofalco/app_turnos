@@ -6,7 +6,7 @@ namespace app_turnos.Interfaces
     {
         Task<IEnumerable<ClienteListadoDto>> ObtenerTodosAsync(Guid idComercio);
 
-        Task<ClienteListadoDto?> ObtenerPorIdAsync(Guid id);
+        Task<ClienteListadoDto?> ObtenerPorIdAsync(Guid idCliente, Guid idComercio);
 
         Task<ClienteListadoDto?> CrearAsync(Guid id_comercio, ClienteCrearDto dto);
 
