@@ -1,6 +1,7 @@
 ﻿using app_turnos.DTOs.Cliente;
 using app_turnos.DTOs.Recurso;
 using app_turnos.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("comercio/{id:guid}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> obtenerTodos(Guid id)
         {
             var clientesComercio = await _service.ObtenerTodosAsync(id);
@@ -26,6 +28,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPost("comercio/{idComercio:guid}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> Crear(Guid idComercio, [FromBody] ClienteCrearDto dto)
         {
             if (!ModelState.IsValid)
@@ -46,6 +49,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
             var cliente = await _service.ObtenerPorIdAsync(id);
@@ -57,6 +61,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPut("{id:guid}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] ClienteActualizarDto dto)
         {
             if (!ModelState.IsValid)
@@ -72,6 +77,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Eliminar(Guid id)
         {
             var eliminado = await _service.EliminarAsync(id);

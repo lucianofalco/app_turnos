@@ -1,5 +1,6 @@
 ﻿using app_turnos.Interfaces;
 using app_turnos.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("recurso/{idRecurso:guid}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> ObtenerDisponibilidad(Guid idRecurso, [FromQuery] DateOnly fecha)
         {
             var disponibilidad = await _service.ObtenerDisponibilidadAsync(idRecurso, fecha);

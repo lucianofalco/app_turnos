@@ -1,5 +1,6 @@
 ﻿using app_turnos.DTOs.Auth;
 using app_turnos.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace app_turnos.Controllers
@@ -16,6 +17,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<ActionResult<LoginResponseDto>> Login(LoginDto dto)
         {
             var respuesta = await _service.LoginAsync(dto);

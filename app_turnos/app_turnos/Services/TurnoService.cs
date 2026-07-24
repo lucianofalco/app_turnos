@@ -248,5 +248,28 @@ namespace app_turnos.Services
             await _context.SaveChangesAsync();
         }
 
+        public async Task<bool> EliminarTurnoAsync(Guid idTurno)
+        {
+            var turno = await _context.Turnos.FindAsync(idTurno);
+
+            if (turno == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                _context.Turnos.Remove(turno);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                return false;
+            }
+            
+            return true;
+
+
+        }
     }
 }

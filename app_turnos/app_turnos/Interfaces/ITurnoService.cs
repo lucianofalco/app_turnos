@@ -15,5 +15,7 @@ namespace app_turnos.Interfaces
         Task CambiarEstadoTurnoAsync(Guid idTurno, TurnoCambiarEstadoDto dto);
 
         Task ReprogramarTurnoAsync(Guid idTurno, TurnoReprogramarDto dto);
+
+        Task<bool>  EliminarTurnoAsync(Guid idTurno);
     }
 }

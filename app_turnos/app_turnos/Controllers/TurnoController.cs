@@ -18,6 +18,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<ActionResult<TurnoListadoDto>> CrearTurno(TurnoCrearDto dto)
         {
             var turno = await _service.CrearTurnoAsync(dto);
@@ -26,7 +27,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{idTurno}")]
-        [Authorize]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<ActionResult<TurnoListadoDto?>> ObtenerTurnoPorId(Guid idTurno)
         {
             var turno = await _service.ObtenerTurnoPorIdAsync(idTurno);
@@ -40,6 +41,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("comercio/{idComercio}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorComercioFecha(Guid idComercio, [FromQuery] DateOnly fecha)
         {
             var turnos = await _service.ObtenerTurnosPorComercioFechaAsync(idComercio, fecha);
@@ -48,6 +50,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("cliente/{idCliente}")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorClienteFecha(Guid idCliente, [FromQuery] DateOnly fecha)
         {
             var turnos = await _service.ObtenerTurnosPorClienteFechaAsync(idCliente, fecha);
@@ -56,6 +59,7 @@ namespace app_turnos.Controllers
         }
 
         [HttpPatch("{idTurno}/estado")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> CambiarEstadoTurno(Guid idTurno, TurnoCambiarEstadoDto dto)
         {
             await _service.CambiarEstadoTurnoAsync(idTurno, dto);
@@ -64,10 +68,24 @@ namespace app_turnos.Controllers
         }
 
         [HttpPatch("{idTurno}/reprogramar")]
+        [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> ReprogramarTurno(Guid idTurno, TurnoReprogramarDto dto)
         {
             await _service.ReprogramarTurnoAsync(idTurno, dto);
 
+            return NoContent();
+        }
+
+        [HttpDelete("{idTurno}")]
+        [Authorize(Roles = "Administrador")]
+        public async Task<IActionResult> EliminarTurno(Guid idTurno)
+        {
+            var eliminado = await _service.EliminarTurnoAsync(idTurno);
+            if (!eliminado)
+            {
+                return NotFound();
+            }
+            
             return NoContent();
         }
     }
