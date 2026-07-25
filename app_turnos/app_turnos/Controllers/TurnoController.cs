@@ -4,6 +4,7 @@ using app_turnos.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace app_turnos.Controllers
 {
@@ -23,14 +24,11 @@ namespace app_turnos.Controllers
         [HttpPost]
         public async Task<ActionResult<TurnoListadoDto>> CrearTurno(TurnoCrearDto dto)
         {
-            var idUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-            if (string.IsNullOrEmpty(idUsuario))
-            {
-                return Unauthorized();
-            }
+            var idUsuario = ObtenerIdUsuarioToken();
+            var idComercio = ObtenerIdComercioToken();
 
-            var turno = await _service.CrearTurnoAsync(Guid.Parse(idUsuario),dto);
+            var turno = await _service.CrearTurnoAsync(idUsuario, idComercio, dto);
 
             return Ok(turno);
         }
@@ -101,6 +99,19 @@ namespace app_turnos.Controllers
             if (claim == null)
             {
                 throw new AppException("El token no contiene el comercio del usuario.");
+            }
+
+            return Guid.Parse(claim.Value);
+        }
+
+        private Guid ObtenerIdUsuarioToken()
+        {
+          
+            var claim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+            if (claim == null)
+            {
+                throw new AppException("El token no contiene el usuario del token.");
             }
 
             return Guid.Parse(claim.Value);

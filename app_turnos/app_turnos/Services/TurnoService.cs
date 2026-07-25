@@ -24,6 +24,7 @@ namespace app_turnos.Services
                 .ThenInclude(r => r.IdComercioNavigation)
                 .FirstOrDefaultAsync(t => t.IdTurno == idTurno && t.IdRecursoNavigation.IdComercio == idComercio);
 
+
             if (turno == null)
             {
                 throw new AppException("El turno no existe.");
@@ -41,11 +42,11 @@ namespace app_turnos.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task<TurnoListadoDto> CrearTurnoAsync(Guid idUsuario,TurnoCrearDto dto)
+        public async Task<TurnoListadoDto> CrearTurnoAsync(Guid idUsuario, Guid idComercio, TurnoCrearDto dto)
         {
             var recurso = await _context.Recursos
                 .Include(r => r.IdComercioNavigation)
-                .FirstOrDefaultAsync(r => r.IdRecurso == dto.IdRecurso);
+                .FirstOrDefaultAsync(r => r.IdRecurso == dto.IdRecurso && r.IdComercioNavigation.IdComercio == idComercio);
 
             if (recurso == null)
             {

@@ -4,7 +4,7 @@ namespace app_turnos.Interfaces
 {
     public interface ITurnoService
     {
-        Task<TurnoListadoDto> CrearTurnoAsync(Guid idUsuario, TurnoCrearDto dto);
+        Task<TurnoListadoDto> CrearTurnoAsync(Guid idUsuario, Guid idComercio, TurnoCrearDto dto);
         Task<TurnoListadoDto?> ObtenerTurnoPorIdAsync(Guid idTurno, Guid idComercio);
 
 
