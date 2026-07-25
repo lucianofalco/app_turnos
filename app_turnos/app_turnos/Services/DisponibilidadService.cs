@@ -16,12 +16,12 @@ namespace app_turnos.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<DisponibilidadDto>> ObtenerDisponibilidadAsync(Guid idRecurso, DateOnly fecha)
+        public async Task<IEnumerable<DisponibilidadDto>> ObtenerDisponibilidadAsync(Guid idRecurso, Guid idComercio ,DateOnly fecha)
         {
             // Buscar recurso
             var recurso = await _context.Recursos
                 .Include(r => r.IdComercioNavigation)
-                .FirstOrDefaultAsync(r => r.IdRecurso == idRecurso);
+                .FirstOrDefaultAsync(r => r.IdRecurso == idRecurso && r.IdComercio == idComercio);
 
 
             if (recurso == null || recurso.EstaActivo != true)

@@ -12,7 +12,7 @@ namespace app_turnos.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Administrador")]
-    public class UsuarioController : ControllerBase
+    public class UsuarioController : ApiControllerBase
     {
         private readonly IUsuarioService _service;
 
@@ -25,8 +25,7 @@ namespace app_turnos.Controllers
     
         public async Task<IActionResult> obtenerTodos()
         {
-            var idComercio = ObtenerIdComercioToken();
-            var usuariosComercio = await _service.ObtenerTodosAsync(idComercio);
+            var usuariosComercio = await _service.ObtenerTodosAsync(IdComercio);
 
             return Ok(usuariosComercio);
         }
@@ -35,8 +34,7 @@ namespace app_turnos.Controllers
         
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var cliente = await _service.ObtenerPorIdAsync(id, idComercio);
+            var cliente = await _service.ObtenerPorIdAsync(id, IdComercio);
             if (cliente is null)
             {
                 return NotFound();
@@ -48,12 +46,11 @@ namespace app_turnos.Controllers
   
         public async Task<IActionResult> Crear([FromBody] UsuarioCrearDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var usuario = await _service.CrearAsync(idComercio, dto);
+            var usuario = await _service.CrearAsync(IdComercio, dto);
             if (usuario is null)
             {
                 return NotFound();
@@ -70,13 +67,12 @@ namespace app_turnos.Controllers
         
         public async Task<IActionResult> Actualizar(Guid id, [FromBody] UsuarioActualizarDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var usuario = await _service.ActualizarAsync(id, idComercio, dto);
-            if (usuario is null)
+            var usuario = await _service.ActualizarAsync(id, IdComercio, dto);
+            if (usuario is null)    
             {
                 return NotFound();
             }
@@ -87,8 +83,7 @@ namespace app_turnos.Controllers
         
         public async Task<IActionResult> Eliminar(Guid id)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var eliminado = await _service.EliminarAsync(id, idComercio);
+            var eliminado = await _service.EliminarAsync(id, IdComercio);
             if (!eliminado)
             {
                 return NotFound();
@@ -96,17 +91,7 @@ namespace app_turnos.Controllers
             return NoContent();
         }
 
-        private Guid ObtenerIdComercioToken()
-        {
-            var claim = User.FindFirst("IdComercio");
 
-            if (claim == null)
-            {
-                throw new AppException("El token no contiene el comercio del usuario.");
-            }
-
-            return Guid.Parse(claim.Value);
-        }
 
     }
 }

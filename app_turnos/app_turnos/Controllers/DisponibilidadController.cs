@@ -1,4 +1,5 @@
-﻿using app_turnos.Interfaces;
+﻿using app_turnos.Exceptions;
+using app_turnos.Interfaces;
 using app_turnos.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -10,7 +11,7 @@ namespace app_turnos.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Administrador,Empleado")]
-    public class DisponibilidadController : ControllerBase
+    public class DisponibilidadController : ApiControllerBase
     {
         private readonly IDisponibilidadService _service;
 
@@ -22,10 +23,11 @@ namespace app_turnos.Controllers
         [HttpGet("recurso/{idRecurso:guid}")]
         public async Task<IActionResult> ObtenerDisponibilidad(Guid idRecurso, [FromQuery] DateOnly fecha)
         {
-            var disponibilidad = await _service.ObtenerDisponibilidadAsync(idRecurso, fecha);
+            var disponibilidad = await _service.ObtenerDisponibilidadAsync(idRecurso, IdComercio, fecha);
 
             return Ok(disponibilidad);
         }
+
     }
 
 

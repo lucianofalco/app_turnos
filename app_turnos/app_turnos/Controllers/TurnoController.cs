@@ -12,7 +12,7 @@ namespace app_turnos.Controllers
     [ApiController]
     [Authorize(Roles = "Administrador,Empleado")]
 
-    public class TurnoController : ControllerBase
+    public class TurnoController : ApiControllerBase
     {
         private readonly ITurnoService _service;
 
@@ -24,11 +24,7 @@ namespace app_turnos.Controllers
         [HttpPost]
         public async Task<ActionResult<TurnoListadoDto>> CrearTurno(TurnoCrearDto dto)
         {
-
-            var idUsuario = ObtenerIdUsuarioToken();
-            var idComercio = ObtenerIdComercioToken();
-
-            var turno = await _service.CrearTurnoAsync(idUsuario, idComercio, dto);
+            var turno = await _service.CrearTurnoAsync(IdUsuario, IdComercio, dto);
 
             return Ok(turno);
         }
@@ -36,8 +32,7 @@ namespace app_turnos.Controllers
         [HttpGet("{idTurno}")]
         public async Task<ActionResult<TurnoListadoDto?>> ObtenerTurnoPorId(Guid idTurno)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var turno = await _service.ObtenerTurnoPorIdAsync(idTurno , idComercio);
+            var turno = await _service.ObtenerTurnoPorIdAsync(idTurno , IdComercio);
 
             if (turno == null)
             {
@@ -50,8 +45,7 @@ namespace app_turnos.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorComercioFecha([FromQuery] DateOnly fecha)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var turnos = await _service.ObtenerTurnosPorComercioFechaAsync(idComercio, fecha);
+            var turnos = await _service.ObtenerTurnosPorComercioFechaAsync(IdComercio, fecha);
 
             return Ok(turnos);
         }
@@ -59,8 +53,7 @@ namespace app_turnos.Controllers
         [HttpGet("cliente/{idCliente}")]
         public async Task<ActionResult<IEnumerable<TurnoListadoDto>>> ObtenerTurnosPorClienteFecha(Guid idCliente, [FromQuery] DateOnly fecha)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var turnos = await _service.ObtenerTurnosPorClienteFechaAsync(idCliente, idComercio, fecha);
+            var turnos = await _service.ObtenerTurnosPorClienteFechaAsync(idCliente, IdComercio, fecha);
 
             return Ok(turnos);
         }
@@ -68,8 +61,7 @@ namespace app_turnos.Controllers
         [HttpPatch("{idTurno}/estado")]
         public async Task<IActionResult> CambiarEstadoTurno(Guid idTurno ,TurnoCambiarEstadoDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
-            await _service.CambiarEstadoTurnoAsync(idTurno, idComercio, dto);
+            await _service.CambiarEstadoTurnoAsync(idTurno, IdComercio, dto);
 
             return NoContent();
         }
@@ -77,8 +69,7 @@ namespace app_turnos.Controllers
         [HttpPatch("{idTurno}/reprogramar")]
         public async Task<IActionResult> ReprogramarTurno(Guid idTurno,TurnoReprogramarDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
-            await _service.ReprogramarTurnoAsync(idTurno, idComercio, dto);
+            await _service.ReprogramarTurnoAsync(idTurno, IdComercio, dto);
 
             return NoContent();
         }
@@ -87,34 +78,9 @@ namespace app_turnos.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> EliminarTurno(Guid idTurno)
         {
-            var idComercio = ObtenerIdComercioToken();
-            await _service.EliminarTurnoAsync(idTurno , idComercio);
+            await _service.EliminarTurnoAsync(idTurno , IdComercio);
             return NoContent();
         }
 
-        private Guid ObtenerIdComercioToken()
-        {
-            var claim = User.FindFirst("IdComercio");
-
-            if (claim == null)
-            {
-                throw new AppException("El token no contiene el comercio del usuario.");
-            }
-
-            return Guid.Parse(claim.Value);
-        }
-
-        private Guid ObtenerIdUsuarioToken()
-        {
-          
-            var claim = User.FindFirst(ClaimTypes.NameIdentifier);
-
-            if (claim == null)
-            {
-                throw new AppException("El token no contiene el usuario del token.");
-            }
-
-            return Guid.Parse(claim.Value);
-        }
     }
 }

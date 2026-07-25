@@ -12,7 +12,7 @@ namespace app_turnos.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Administrador,Empleado")]
-    public class ClienteController : ControllerBase
+    public class ClienteController : ApiControllerBase
     {
         private readonly IClienteService _service;
 
@@ -22,13 +22,11 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet]
-        
+
         public async Task<IActionResult> obtenerTodos()
         {
 
-            var idComercio = ObtenerIdComercioToken();
-
-            var clientesComercio = await _service.ObtenerTodosAsync(idComercio);
+            var clientesComercio = await _service.ObtenerTodosAsync(IdComercio);
 
             return Ok(clientesComercio);
 
@@ -36,15 +34,15 @@ namespace app_turnos.Controllers
         }
 
         [HttpPost]
-       
+
         public async Task<IActionResult> Crear([FromBody] ClienteCrearDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var cliente = await _service.CrearAsync(idComercio, dto);
+            var cliente = await _service.CrearAsync(IdComercio, dto);
             if (cliente is null)
             {
                 return NotFound();
@@ -58,11 +56,10 @@ namespace app_turnos.Controllers
         }
 
         [HttpGet("{id:guid}")]
-       
+
         public async Task<IActionResult> ObtenerPorId(Guid id)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var cliente = await _service.ObtenerPorIdAsync(id , idComercio);
+            var cliente = await _service.ObtenerPorIdAsync(id, IdComercio);
             if (cliente is null)
             {
                 return NotFound();
@@ -71,15 +68,14 @@ namespace app_turnos.Controllers
         }
 
         [HttpPut("{id:guid}")]
-       
-        public async Task<IActionResult> Actualizar(Guid id,[FromBody] ClienteActualizarDto dto)
+
+        public async Task<IActionResult> Actualizar(Guid id, [FromBody] ClienteActualizarDto dto)
         {
-            var idComercio = ObtenerIdComercioToken();
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
-            var cliente = await _service.ActualizarAsync(id, idComercio, dto);
+            var cliente = await _service.ActualizarAsync(id, IdComercio, dto);
             if (cliente is null)
             {
                 return NotFound();
@@ -91,25 +87,12 @@ namespace app_turnos.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Eliminar(Guid id)
         {
-            var idComercio = ObtenerIdComercioToken();
-            var eliminado = await _service.EliminarAsync(id, idComercio);
+            var eliminado = await _service.EliminarAsync(id, IdComercio);
             if (!eliminado)
             {
                 return NotFound();
             }
             return NoContent();
-        }
-
-        private Guid ObtenerIdComercioToken()
-        {
-            var claim = User.FindFirst("IdComercio");
-
-            if (claim == null)
-            {
-                throw new AppException("El token no contiene el comercio del usuario.");
-            }
-
-            return Guid.Parse(claim.Value);
         }
     }
 }

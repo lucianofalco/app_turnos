@@ -10,7 +10,7 @@ namespace app_turnos.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Administrador,Empleado")]
-    public class ComercioController : ControllerBase
+    public class ComercioController : ApiControllerBase
     {
         private readonly IComercioService _service;
         public ComercioController(IComercioService service)
@@ -18,13 +18,13 @@ namespace app_turnos.Controllers
             _service = service;
         }
 
-        [HttpGet]
+        //[HttpGet]
        
-        public async Task<IActionResult> ObtenerTodos()
-        {
-            var comercios = await _service.ObtenerTodosAsync();
-            return Ok(comercios);
-        }
+        //public async Task<IActionResult> ObtenerTodos()
+        //{
+        //    var comercios = await _service.ObtenerTodosAsync();
+        //    return Ok(comercios);
+        //}
 
         [HttpGet("{id:guid}")]
         
