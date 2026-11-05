@@ -234,7 +234,13 @@ namespace app_turnos.Services
                 throw new AppException("El recurso no está activo.");
             }
 
+
             var nuevaFechaInicio = dto.FechaHoraInicio;
+
+            if (nuevaFechaInicio < DateTime.Now)
+            {
+                throw new AppException("No se puede reprogramar un turno en una fecha pasada.");
+            }
 
             var nuevaFechaFin = nuevaFechaInicio.AddMinutes(
                 turno.IdRecursoNavigation.DuracionTurnoMinutos);
